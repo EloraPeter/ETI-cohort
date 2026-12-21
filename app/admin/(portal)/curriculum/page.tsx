@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, BookOpen, ChevronRight } from "lucide-react";
+import { Loader2, BookOpen, ChevronRight, Plus } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useAdminAuth } from "@/lib/admin/AdminAuthContext";
+import { Field, inputClass } from "@/components/ui/Field";
 import type { Curriculum } from "@/lib/supabase/types";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,25 @@ export default function AdminCurriculumListPage() {
 
   const [loading, setLoading] = useState(true);
   const [curricula, setCurricula] = useState<Curriculum[]>([]);
+  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState({ code: "", name: "", description: "" });
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function createCurriculum(event: React.FormEvent) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      const res = await authedFetch("/api/admin/curricula", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const body = await res.json();
+      if (!res.ok) { setError(body.error || "Could not create curriculum."); return; }
+      setForm({ code: "", name: "", description: "" });
+      setAdding(false);
+      await load();
+    } catch { setError("Could not create curriculum."); }
+    finally { setSaving(false); }
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -34,6 +54,16 @@ export default function AdminCurriculumListPage() {
   return (
     <Container className="max-w-5xl">
       <PageHeader title="Curriculum" subtitle="Teaching plans instructors deliver from." />
+      <div className="mt-5">
+        <button className="btn-primary" onClick={() => setAdding(!adding)}><Plus size={16} /> {adding ? "Cancel" : "Add curriculum"}</button>
+        {adding && <form onSubmit={createCurriculum} className="mt-4 space-y-3 rounded-xl border border-ink-900/10 bg-white p-4">
+          <Field label="Curriculum code" htmlFor="curr-code"><input id="curr-code" required className={inputClass} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} /></Field>
+          <Field label="Curriculum name" htmlFor="curr-name"><input id="curr-name" required className={inputClass} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
+          <Field label="Description" htmlFor="curr-desc"><textarea id="curr-desc" className={inputClass} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
+          {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+          <button disabled={saving} className="btn-primary">Save curriculum</button>
+        </form>}
+      </div>
 
       <div className="mt-6">
         {loading ? (

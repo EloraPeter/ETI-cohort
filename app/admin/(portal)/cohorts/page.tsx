@@ -254,6 +254,13 @@ function CohortRow({
   const [slotsTotal, setSlotsTotal] = useState(cohort.slots_total !== null ? String(cohort.slots_total) : "");
   const [timezone, setTimezone] = useState(cohort.timezone);
   const [curriculumId, setCurriculumId] = useState(cohort.curriculum_id ?? "");
+  const [listingStatus, setListingStatus] = useState(cohort.listing_status ?? "draft");
+  const [listingProgram, setListingProgram] = useState(cohort.listing_program ?? "");
+  const [listingDescription, setListingDescription] = useState(cohort.listing_description ?? "");
+  const [deliveryFormat, setDeliveryFormat] = useState(cohort.delivery_format ?? "");
+  const [dateTba, setDateTba] = useState(cohort.listing_date_tba ?? false);
+  const [applicationUrl, setApplicationUrl] = useState(cohort.listing_application_url ?? "");
+  const [listingDuration, setListingDuration] = useState(cohort.listing_duration ?? "");
   const [curricula, setCurricula] = useState<{ id: string; name: string }[] | null>(null);
 
   async function handleSave() {
@@ -269,6 +276,13 @@ function CohortRow({
         slots_total: slotsTotal ? Number(slotsTotal) : null,
         timezone,
         curriculum_id: curriculumId || null,
+        listing_status: listingStatus,
+        listing_program: listingProgram || null,
+        listing_description: listingDescription || null,
+        delivery_format: deliveryFormat || null,
+        listing_date_tba: dateTba,
+        listing_application_url: applicationUrl || null,
+        listing_duration: listingDuration || null,
       }),
     });
     setSaving(false);
@@ -387,6 +401,51 @@ function CohortRow({
               ))}
             </select>
           </Field>
+
+          <section className="space-y-4 rounded-xl border border-ink-900/10 bg-paper-50 p-4">
+            <div>
+              <h3 className="font-display text-lg font-semibold text-ink-900">Public website listing</h3>
+              <p className="mt-1 text-sm text-ink-700">These details appear on the main ETI website when published.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Listing status" htmlFor={`listing-status-${cohort.id}`}>
+                <select id={`listing-status-${cohort.id}`} className={lightInput} value={listingStatus}
+                  onChange={(e) => setListingStatus(e.target.value as typeof listingStatus)}>
+                  <option value="draft">Draft · hidden</option>
+                  <option value="open">Applications open</option>
+                  <option value="soon">Starting soon</option>
+                  <option value="full">Full</option>
+                  <option value="completed">Completed</option>
+                  <option value="coming">Coming soon</option>
+                </select>
+              </Field>
+              <Field label="Programme label" htmlFor={`listing-program-${cohort.id}`}>
+                <input id={`listing-program-${cohort.id}`} className={lightInput} maxLength={160} value={listingProgram}
+                  onChange={(e) => setListingProgram(e.target.value)} placeholder="e.g. AI & Automation" />
+              </Field>
+              <Field label="Delivery format" htmlFor={`listing-format-${cohort.id}`}>
+                <select id={`listing-format-${cohort.id}`} className={lightInput} value={deliveryFormat} onChange={(e) => setDeliveryFormat(e.target.value)}>
+                  <option value="">To be confirmed</option><option>Online</option><option>Hybrid</option><option>In person</option>
+                </select>
+              </Field>
+              <label className="flex items-center gap-2 text-sm text-ink-800">
+                <input type="checkbox" checked={dateTba} onChange={(e) => setDateTba(e.target.checked)} /> Show date as TBA
+              </label>
+            </div>
+            <Field label="Public write-up" htmlFor={`listing-description-${cohort.id}`}>
+              <textarea id={`listing-description-${cohort.id}`} className={lightInput} rows={4} maxLength={1200}
+                value={listingDescription} onChange={(e) => setListingDescription(e.target.value)} />
+            </Field>
+            <Field label="Public duration (optional)" htmlFor={`listing-duration-${cohort.id}`}>
+              <input id={`listing-duration-${cohort.id}`} className={lightInput} maxLength={80} value={listingDuration}
+                onChange={(e) => setListingDuration(e.target.value)} placeholder="e.g. 3 days" />
+            </Field>
+            <Field label="External application link (optional)" htmlFor={`listing-url-${cohort.id}`}>
+              <input id={`listing-url-${cohort.id}`} type="url" className={lightInput} value={applicationUrl}
+                onChange={(e) => setApplicationUrl(e.target.value)} placeholder="https://..." />
+              <p className="mt-1 text-xs text-ink-700">Leave blank to use ETI registration. Add a Google Form link for a free class.</p>
+            </Field>
+          </section>
 
           <div className="flex flex-wrap items-center gap-3">
             <button

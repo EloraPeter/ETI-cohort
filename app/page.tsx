@@ -10,6 +10,8 @@ import { FAQ } from "@/components/sections/FAQ";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { Footer } from "@/components/sections/Footer";
 
+export const dynamic = "force-dynamic";
+
 export default function HomePage() {
   return (
     <>

@@ -17,7 +17,7 @@ import {
 } from "@/lib/validations/registration";
 import { cohort } from "@/lib/content";
 
-export function RegistrationForm() {
+export function RegistrationForm({ cohortId, cohortName, cohortFee }: { cohortId?: string; cohortName?: string; cohortFee?: string }) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const [pendingPaymentId, setPendingPaymentId] = useState<string | null>(null);
@@ -64,7 +64,7 @@ export function RegistrationForm() {
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, cohortId }),
       });
 
       const body = await res.json().catch(() => null);
@@ -232,7 +232,7 @@ export function RegistrationForm() {
         />
         <label htmlFor="agreesToTerms" className="text-sm text-mist">
           I confirm the information above is accurate and I agree to be contacted by Elora Tech
-          Institute about the {cohort.title} ({cohort.fee}).
+          Institute about the {cohortName || cohort.title} ({cohortFee || cohort.fee}).
         </label>
       </div>
       {errors.agreesToTerms && (

@@ -25,8 +25,8 @@ export function WhyAINotEnough() {
             Why AI isn&apos;t enough on its own
           </h2>
           <p className="mt-4 text-base leading-relaxed text-mist">
-            We teach AI tools deliberately, in week six and seven — after the fundamentals, not
-            instead of them. Here&apos;s the reasoning behind that order.
+            Practical learning builds on strong fundamentals. Explore each cohort&apos;s learning plan
+            to see where AI tools fit into its classes.
           </p>
         </div>
 

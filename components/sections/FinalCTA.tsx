@@ -12,10 +12,10 @@ export function FinalCTA() {
             Ready to start your tech journey?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base text-mist">
-            Limited slots available for the September 2026 cohort. Register today to secure yours.
+            Explore available cohorts and choose the programme that fits your goals.
           </p>
           <Link href="/register" className="btn-primary mt-8">
-            Register Today
+            Explore Cohorts
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

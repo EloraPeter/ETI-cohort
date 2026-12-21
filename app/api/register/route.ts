@@ -21,10 +21,12 @@ export async function POST(request: Request) {
   const data = parsed.data;
   const supabase = createAdminClient();
 
-  const { data: cohort, error: cohortError } = await supabase
+  let cohortQuery = supabase
     .from("cohorts")
     .select("id, fee_ngn")
-    .eq("is_open", true)
+    .eq("is_open", true);
+  if (data.cohortId) cohortQuery = cohortQuery.eq("id", data.cohortId);
+  const { data: cohort, error: cohortError } = await cohortQuery
     .order("starts_on", { ascending: true })
     .limit(1)
     .maybeSingle();
