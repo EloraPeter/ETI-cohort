@@ -45,6 +45,26 @@ export default function AdminCurriculumDetailPage() {
 
   const [curriculum, setCurriculum] = useState<Curriculum | null>(null);
   const [classes, setClasses] = useState<CurriculumClass[]>([]);
+  const [adding, setAdding] = useState(false);
+  const [newClass, setNewClass] = useState({ title: "", week_number: "1", week_theme: "", outcome: "" });
+  const [createError, setCreateError] = useState("");
+
+  async function addClass(event: React.FormEvent) {
+    event.preventDefault();
+    setCreateError("");
+    const res = await authedFetch(`/api/admin/curricula/${params.id}/classes`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...newClass, week_number: Number(newClass.week_number) }),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      setCreateError(body?.error || "Could not add class.");
+      return;
+    }
+    setNewClass({ title: "", week_number: newClass.week_number, week_theme: "", outcome: "" });
+    setAdding(false);
+    setMessage("Class added. Edit it to add teaching materials.");
+    await load();
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -88,6 +108,18 @@ export default function AdminCurriculumDetailPage() {
       {message && (
         <p className="mt-4 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p>
       )}
+
+      <div className="mt-5">
+        <button onClick={() => setAdding(!adding)} className="btn-primary"><Plus size={16} /> {adding ? "Cancel" : "Add class"}</button>
+        {adding && <form onSubmit={addClass} className="mt-4 space-y-3 rounded-xl border border-ink-900/10 bg-white p-4">
+          <Field label="Class title" htmlFor="new-title"><input id="new-title" required className={lightInput} value={newClass.title} onChange={(e) => setNewClass({ ...newClass, title: e.target.value })} /></Field>
+          <Field label="Week number" htmlFor="new-week"><input id="new-week" required type="number" min={1} max={52} className={lightInput} value={newClass.week_number} onChange={(e) => setNewClass({ ...newClass, week_number: e.target.value })} /></Field>
+          <Field label="Weekly theme" htmlFor="new-theme"><input id="new-theme" required className={lightInput} value={newClass.week_theme} onChange={(e) => setNewClass({ ...newClass, week_theme: e.target.value })} /></Field>
+          <Field label="Learning outcome" htmlFor="new-outcome"><textarea id="new-outcome" required className={lightTextarea} value={newClass.outcome} onChange={(e) => setNewClass({ ...newClass, outcome: e.target.value })} /></Field>
+          {createError && <p role="alert" className="text-sm text-rose-700">{createError}</p>}
+          <button type="submit" className="btn-primary">Save new class</button>
+        </form>}
+      </div>
 
       <div className="mt-6 space-y-6">
         {weeks.map((weekNumber) => {

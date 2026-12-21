@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyAdminRequest } from "@/lib/supabase/verifyAdmin";
+import { z } from "zod";
 
 export async function GET(request: Request) {
   const email = await verifyAdminRequest(request);
@@ -17,4 +18,17 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.json({ curricula: curricula ?? [] });
+}
+
+export async function POST(request: Request) {
+  if (!(await verifyAdminRequest(request))) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  const parsed = z.object({
+    code: z.string().trim().min(2).max(40),
+    name: z.string().trim().min(2).max(160),
+    description: z.string().trim().max(1200).optional(),
+  }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Enter a code and name for the curriculum." }, { status: 400 });
+  const { data, error } = await createAdminClient().from("curricula").insert(parsed.data).select("*").single();
+  if (error) return NextResponse.json({ error: error.code === "23505" ? "That curriculum code already exists." : "Could not create curriculum." }, { status: 400 });
+  return NextResponse.json({ curriculum: data }, { status: 201 });
 }

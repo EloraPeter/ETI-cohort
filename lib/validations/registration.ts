@@ -22,6 +22,7 @@ export const hearAboutOptions = [
 export const paymentMethodOptions = ["Paystack", "Bank Transfer"] as const;
 
 export const registrationSchema = z.object({
+  cohortId: z.string().uuid().optional(),
   fullName: z
     .string()
     .trim()

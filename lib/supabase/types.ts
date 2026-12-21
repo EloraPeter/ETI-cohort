@@ -43,6 +43,13 @@ export interface Cohort {
   curriculum_id: string | null;
   created_at: string;
   weekly_schedule: WeeklyScheduleEntry[] | null;
+  listing_status?: "draft" | "open" | "soon" | "full" | "coming" | "completed";
+  listing_program?: string | null;
+  listing_description?: string | null;
+  delivery_format?: string | null;
+  listing_application_url?: string | null;
+  listing_duration?: string | null;
+  listing_date_tba?: boolean;
 }
 
 export interface WeeklyScheduleEntry {

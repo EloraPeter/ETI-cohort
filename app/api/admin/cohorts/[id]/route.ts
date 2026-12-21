@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyAdminRequest } from "@/lib/supabase/verifyAdmin";
+import { listingFields } from "@/lib/cohorts/listingFields";
 import {
   validateCohortName,
   validateStartsOn,
@@ -28,7 +29,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const update: Record<string, unknown> = {};
+  const listing = listingFields.safeParse(body);
+  if (!listing.success) {
+    return NextResponse.json({ error: "Invalid public listing details." }, { status: 400 });
+  }
+  const update: Record<string, unknown> = { ...listing.data };
 
   if (body.name !== undefined) {
     const result = validateCohortName(body.name);
