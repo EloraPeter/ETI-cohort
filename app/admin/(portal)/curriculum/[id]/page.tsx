@@ -19,6 +19,7 @@ import { Container } from "@/components/ui/Container";
 import { Card } from "@/components/ui/Card";
 import { Field, inputClass } from "@/components/ui/Field";
 import { useAdminAuth } from "@/lib/admin/AdminAuthContext";
+import { CatalogueEditor } from "@/components/admin/CatalogueEditor";
 import type { CurriculumClass, ClassResource, Curriculum } from "@/lib/supabase/types";
 
 export const dynamic = "force-dynamic";
@@ -104,6 +105,7 @@ export default function AdminCurriculumDetailPage() {
           <p className="mt-1 text-sm text-ink-700">{classes.length} classes across {weeks.length} weeks.</p>
         </div>
       )}
+      {curriculum && <CatalogueEditor key={curriculum.id} curriculum={curriculum} authedFetch={authedFetch} onSaved={load} />}
 
       {message && (
         <p className="mt-4 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p>

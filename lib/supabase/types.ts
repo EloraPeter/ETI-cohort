@@ -279,6 +279,12 @@ export interface Curriculum {
   name: string;
   description: string | null;
   is_active: boolean;
+  catalogue_category?: string | null;
+  catalogue_duration?: string | null;
+  catalogue_format?: string | null;
+  catalogue_tags?: string[];
+  catalogue_level?: "Beginner" | "Intermediate" | "Advanced" | "All levels" | null;
+  catalogue_published?: boolean;
   created_at: string;
   updated_at: string;
 }

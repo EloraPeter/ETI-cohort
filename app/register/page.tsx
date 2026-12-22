@@ -17,7 +17,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   const listing = id ? openListings.find((item) => item.id === id) : undefined;
   if (id && !listing) notFound();
   return (
-    <main className="section-grid-bg min-h-screen py-20 sm:py-28">
+    <main className="section-grid-bg min-h-screen py-16 sm:py-28">
       <Container className="max-w-2xl">
         <Link href="/" className="inline-flex items-center gap-2 text-sm text-mist hover:text-white">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -33,7 +33,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           </p>
         </div>
 
-        {listing ? <div className="glass-panel mt-10 p-6 sm:p-10">
+        {listing ? <div className="glass-panel mt-8 p-4 sm:mt-10 sm:p-10">
           <RegistrationForm cohortId={listing.id} cohortName={listing.title} cohortFee={listing.tuition} />
         </div> : <div className="mt-8 space-y-3">
           {openListings.length === 0 ? <p className="text-mist">No cohorts are accepting applications right now.</p> :

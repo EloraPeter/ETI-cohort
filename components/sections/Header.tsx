@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, Menu } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { ROUTES } from "@/lib/routes";
 
@@ -37,7 +37,7 @@ export function Header() {
           </div>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-5 lg:flex">
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -48,6 +48,16 @@ export function Header() {
             </a>
           ))}
         </nav>
+        <details className="relative lg:hidden">
+          <summary aria-label="Open navigation menu" className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-lg border border-white/20 text-white">
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          </summary>
+          <nav aria-label="Mobile primary" className="absolute right-0 z-30 mt-2 w-56 rounded-xl border border-white/10 bg-ink-800 p-2 shadow-lg">
+            <Link href="/" className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">Cohort home</Link>
+            {navLinks.map((link) => <a key={link.href} href={link.href} className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">{link.label}</a>)}
+            <Link href={ROUTES.login} className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">Student portal</Link>
+          </nav>
+        </details>
 
         {/* Visible at every breakpoint (not just md:flex like the anchor nav
             above) — existing students need this on mobile too. */}
@@ -60,8 +70,8 @@ export function Header() {
             <span className="hidden sm:inline">Student Portal</span>
             <span className="sm:hidden">Portal</span>
           </Link>
-          <Link href="/register" className="btn-primary !px-5 !py-2.5 !text-xs sm:!px-6 sm:!text-sm">
-            Register Now
+          <Link href="/register" className="btn-primary min-h-11 !px-3 !py-2.5 !text-xs sm:!px-5 sm:!text-sm">
+            <span className="sm:hidden">Apply</span><span className="hidden sm:inline">Register Now</span>
           </Link>
         </div>
       </Container>

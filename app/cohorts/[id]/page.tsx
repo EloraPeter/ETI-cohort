@@ -23,9 +23,9 @@ export default async function CohortDetails({ params }: { params: Promise<{ id: 
         <p className="eyebrow mt-8">{cohort.program}</p>
         <h1 className="mt-3 text-3xl font-semibold sm:text-5xl">{cohort.title}</h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-mist">{cohort.description}</p>
-        <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-6 flex flex-wrap gap-2">
           {[cohort.startDate, cohort.duration, cohort.format, cohort.tuition].map((value, i) =>
-            <span key={i} className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/85">{value}</span>)}
+            <span key={i} className="max-w-full break-words rounded-full border border-white/15 px-4 py-2 text-sm text-white/85">{value}</span>)}
         </div>
         {cohort.status === "open" && cohort.registrationOpen && <Link className="btn-primary mt-6" href={cohort.applicationUrl || `/register?cohort=${cohort.id}`}>Apply now <ArrowRight size={16} /></Link>}
         <section className="mt-12">
