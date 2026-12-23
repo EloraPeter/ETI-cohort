@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { getPublicListings } from "@/lib/cohorts/publicListings";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { PublicFooter } from "@/components/sections/PublicFooter";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default async function CohortDetails({ params }: { params: Promise<{ id: 
       .eq("curriculum_id", cohort.curriculumId).order("class_number", { ascending: true })
     : { data: [], error: null };
   return (
-    <main className="section-grid-bg min-h-screen py-12 text-white sm:py-20">
+    <><main className="section-grid-bg min-h-screen py-12 text-white sm:py-20">
       <Container className="max-w-4xl">
         <Link href="/" className="inline-flex items-center gap-2 text-sm text-mist hover:text-white"><ArrowLeft size={16} /> All cohorts</Link>
         <p className="eyebrow mt-8">{cohort.program}</p>
@@ -40,6 +41,6 @@ export default async function CohortDetails({ params }: { params: Promise<{ id: 
               </li>)}</ol>}
         </section>
       </Container>
-    </main>
+    </main><PublicFooter /></>
   );
 }

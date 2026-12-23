@@ -148,27 +148,6 @@ export const pricingInclusions = [
   "Lifetime community access",
 ] as const;
 
-export const testimonials = [
-{
-name: "Ajiri D.",
-role: "ETI Student",
-quote:
-"Elora Training Institute (ETI) provides a lot of helpful insight and guidance.",
-},
-{
-name: "Chukwudubem O.",
-role: "ETI Student",
-quote:
-"Elora Tech Institute provided excellent service and support. Their team is knowledgeable, responsive, and delivered quality solutions. I'm impressed with their professionalism and would definitely recommend them to others.",
-},
-{
-name: "Comfort E. Influence",
-role: "ETI Student",
-quote:
-"Elora’s training at ETI transformed my career. Her program helped me build real-world projects with confidence.",
-},
-] as const;
-
 export const faqs = [
   {
     q: "Do I need any coding experience to join?",
@@ -199,8 +178,8 @@ export const faqs = [
     a: "Mentorship exists for exactly this. Reach out early — the earlier a blocker is raised, the faster it gets resolved.",
   },
   {
-    q: "How do I pay the ₦250,000 fee?",
-    a: "After you register, our admissions team will contact you directly with payment instructions and accepted payment methods.",
+    q: "How do I pay the cohort fee?",
+    a: "After registration, choose Paystack or bank transfer. Paystack confirms payment automatically. For bank transfer, upload your proof for review.",
   },
   {
     q: "Are slots really limited?",
@@ -208,10 +187,10 @@ export const faqs = [
   },
   {
     q: "What happens after I submit the registration form?",
-    a: "You'll see a confirmation on-screen, and our admissions team will reach out with next steps and payment instructions.",
+    a: "Choose your payment method to continue. Once payment is confirmed, you can proceed to account setup and onboarding.",
   },
   {
     q: "Can I get a refund if I change my mind?",
-    a: "Refund terms will be shared clearly in your payment instructions before you complete payment, so you can decide with full information.",
+    a: "Contact ETI before paying to confirm the refund terms for your cohort.",
   },
 ] as const;

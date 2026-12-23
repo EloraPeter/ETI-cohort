@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { RegistrationForm } from "@/components/RegistrationForm";
 import { getPublicListings } from "@/lib/cohorts/publicListings";
 import { notFound } from "next/navigation";
+import { PublicFooter } from "@/components/sections/PublicFooter";
 
 export const metadata: Metadata = {
   title: "Register",
@@ -17,7 +18,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   const listing = id ? openListings.find((item) => item.id === id) : undefined;
   if (id && !listing) notFound();
   return (
-    <main className="section-grid-bg min-h-screen py-16 sm:py-28">
+    <><main className="section-grid-bg min-h-screen py-16 sm:py-28">
       <Container className="max-w-2xl">
         <Link href="/" className="inline-flex items-center gap-2 text-sm text-mist hover:text-white">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -28,8 +29,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           <p className="eyebrow">ETI Cohort</p>
           <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">{listing ? `Register for ${listing.title}` : "Choose a cohort"}</h1>
           <p className="mt-3 text-sm leading-relaxed text-mist">
-            Takes about 3 minutes. Our admissions team will follow up by email or phone with
-            payment instructions and next steps.
+            Complete your registration, then choose Paystack or bank transfer to continue with payment.
           </p>
         </div>
 
@@ -51,6 +51,6 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           </Link>
         </p>
       </Container>
-    </main>
+    </main><PublicFooter /></>
   );
 }

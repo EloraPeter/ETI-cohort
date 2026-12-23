@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { getPublicCourses } from "@/lib/courses/publicCourses";
 import { getPublicListings } from "@/lib/cohorts/publicListings";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { PublicFooter } from "@/components/sections/PublicFooter";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
     getPublicListings().catch(() => []),
   ]);
   const offerings = cohorts.filter((item) => item.curriculumId === id);
-  return <main className="section-grid-bg min-h-screen py-10 sm:py-20">
+  return <><main className="section-grid-bg min-h-screen py-10 sm:py-20">
     <Container className="max-w-4xl">
       <Link href="/#courses" className="inline-flex min-h-11 items-center gap-2 text-sm text-signal-400"><ArrowLeft size={16} /> All courses</Link>
       <p className="eyebrow mt-6">{course.category}{course.level ? ` · ${course.level}` : ""}</p>
@@ -43,5 +44,5 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           </Link>)}</div>}
       </section>
     </Container>
-  </main>;
+  </main><PublicFooter /></>;
 }
