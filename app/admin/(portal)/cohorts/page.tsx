@@ -287,7 +287,8 @@ function CohortRow({
     });
     setSaving(false);
     if (res.ok) {
-      onMessage("Cohort updated.");
+      const body = await res.json().catch(() => null);
+      onMessage(body?.reminderWarning || "Cohort updated.");
       onChanged();
     } else {
       const body = await res.json().catch(() => null);

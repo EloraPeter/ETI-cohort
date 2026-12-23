@@ -6,6 +6,7 @@ import { getPublicCourses } from "@/lib/courses/publicCourses";
 import { getPublicListings } from "@/lib/cohorts/publicListings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PublicFooter } from "@/components/sections/PublicFooter";
+import { ShareCourse } from "@/components/ui/ShareCourse";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
       <p className="eyebrow mt-6">{course.category}{course.level ? ` · ${course.level}` : ""}</p>
       <h1 className="mt-3 text-3xl font-semibold sm:text-5xl">{course.name}</h1>
       {course.description && <p className="mt-4 max-w-2xl leading-relaxed text-mist">{course.description}</p>}
+      <ShareCourse id={id} />
       <section className="mt-10">
         <h2 className="text-2xl font-semibold">Course outline</h2>
         {error ? <p className="mt-4 text-mist">The outline is temporarily unavailable.</p> :

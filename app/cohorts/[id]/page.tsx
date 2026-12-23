@@ -5,6 +5,8 @@ import { Container } from "@/components/ui/Container";
 import { getPublicListings } from "@/lib/cohorts/publicListings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PublicFooter } from "@/components/sections/PublicFooter";
+import { CohortReminder } from "@/components/ui/CohortReminder";
+import { remindersConfigured } from "@/lib/email/cohortReminders";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +31,7 @@ export default async function CohortDetails({ params }: { params: Promise<{ id: 
             <span key={i} className="max-w-full break-words rounded-full border border-white/15 px-4 py-2 text-sm text-white/85">{value}</span>)}
         </div>
         {cohort.status === "open" && cohort.registrationOpen && <Link className="btn-primary mt-6" href={cohort.applicationUrl || `/register?cohort=${cohort.id}`}>Apply now <ArrowRight size={16} /></Link>}
+        {cohort.status !== "completed" && cohort.status !== "open" && remindersConfigured(id) && <CohortReminder cohortId={id} />}
         <section className="mt-12">
           <h2 className="text-2xl font-semibold">What you’ll learn</h2>
           {error ? <p className="mt-4 text-mist">The curriculum is temporarily unavailable.</p> :

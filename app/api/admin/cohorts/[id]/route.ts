@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyAdminRequest } from "@/lib/supabase/verifyAdmin";
 import { listingFields } from "@/lib/cohorts/listingFields";
+import { announceCohortOpening, remindersConfigured } from "@/lib/email/cohortReminders";
 import {
   validateCohortName,
   validateStartsOn,
@@ -109,11 +110,18 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   const supabase = createAdminClient();
+  const { data: previous, error: previousError } = await supabase.from("cohorts").select("is_open, listing_status").eq("id", id).single();
+  if (previousError || !previous) return NextResponse.json({ error: "Could not load cohort." }, { status: 500 });
   const { data: updated, error } = await supabase.from("cohorts").update(update).eq("id", id).select("*").single();
 
   if (error || !updated) {
     return NextResponse.json({ error: "Could not update cohort." }, { status: 500 });
   }
 
-  return NextResponse.json({ cohort: updated });
+  let reminderWarning: string | undefined;
+  if (updated.is_open && updated.listing_status === "open" && !(previous.is_open && previous.listing_status === "open") && remindersConfigured(id)) {
+    try { await announceCohortOpening(id, updated.name); }
+    catch { reminderWarning = "Cohort saved, but the reminder broadcast failed. Send the segment broadcast from Resend."; }
+  }
+  return NextResponse.json({ cohort: updated, reminderWarning });
 }
