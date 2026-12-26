@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const cohorts = (await getPublicListings()).map((item) => ({
-      id: item.id, title: item.title, program: item.program, description: item.description,
+      id: item.id, curriculumId: item.curriculumId, title: item.title, program: item.program, description: item.description,
       startDate: item.startDate, duration: item.duration, format: item.format, tuition: item.tuition, status: item.status,
       viewUrl: `https://cohort.eloratechinstitute.com/cohorts/${item.id}`,
       applicationUrl: item.status === "open" && item.registrationOpen
