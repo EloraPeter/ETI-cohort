@@ -13,6 +13,7 @@ import {
   UserCircle,
   ExternalLink,
   PartyPopper,
+  Award,
 } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { createClient } from "@/lib/supabase/client";
@@ -159,6 +160,13 @@ export default function StudentDashboardPage() {
             Sign out
           </button>
         </div>
+
+        <a href="https://certificates.eloratechinstitute.com/my-certificates" target="_blank" rel="noreferrer"
+          className="glass-panel mt-6 flex min-h-24 items-center gap-4 p-5 transition hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-400">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-signal-400/15 text-signal-400"><Award className="h-6 w-6" aria-hidden="true" /></span>
+          <span className="min-w-0 flex-1"><span className="block font-semibold text-white">My certificates</span><span className="mt-1 block text-sm text-white/70">View, verify and download certificates issued to your email.</span></span>
+          <ExternalLink className="h-4 w-4 shrink-0 text-white/60" aria-hidden="true" />
+        </a>
 
         {!student.profile_completed_at && (
           <div className="glass-panel mt-6 flex items-center gap-3 border-signal-400/30 p-4">
