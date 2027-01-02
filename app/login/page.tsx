@@ -62,7 +62,10 @@ export default function StudentLoginPage() {
     setLinkLoading(true);
     const { error: linkError } = await supabase.auth.signInWithOtp({
       email: email.trim().toLowerCase(),
-      options: { shouldCreateUser: false },
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: `${window.location.origin}/dashboard`,
+      },
     });
     setLinkLoading(false);
     if (linkError) {

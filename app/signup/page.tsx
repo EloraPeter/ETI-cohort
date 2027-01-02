@@ -30,6 +30,7 @@ export default function StudentSignupPage() {
       options: {
         shouldCreateUser: true,
         data: { full_name: fullName.trim() },
+        emailRedirectTo: `${window.location.origin}/dashboard`,
       },
     });
     setLoading(false);
