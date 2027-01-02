@@ -56,12 +56,16 @@ export function Header() {
             <Link href="/" className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">Cohort home</Link>
             {navLinks.map((link) => <a key={link.href} href={link.href} className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">{link.label}</a>)}
             <Link href={ROUTES.login} className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">Student portal</Link>
+            <Link href={ROUTES.signup} className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">Create learner account</Link>
           </nav>
         </details>
 
         {/* Visible at every breakpoint (not just md:flex like the anchor nav
             above) — existing students need this on mobile too. */}
         <div className="flex items-center gap-2 sm:gap-3">
+          <Link href={ROUTES.signup} className="hidden rounded-lg px-2 py-2 text-xs font-medium text-white/75 transition-colors hover:text-white lg:inline-flex lg:text-sm">
+            Create account
+          </Link>
           <Link
             href={ROUTES.login}
             className="flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.06] hover:text-white sm:px-4 sm:text-sm"

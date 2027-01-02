@@ -22,6 +22,9 @@ export default function StudentLoginPage() {
 
   // Already signed in? Skip the form entirely.
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("message") === "confirmation-failed") {
+      setError("We couldn’t confirm that email link. Request a fresh confirmation email and try again.");
+    }
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) {
         router.replace(ROUTES.dashboard);
@@ -101,7 +104,8 @@ export default function StudentLoginPage() {
           </form>
 
           <p className="mt-6 text-center text-xs text-mist">
-            New to ETI? Check your enrollment confirmation email for your account setup link.
+            <span className="block">Already enrolled? Use the account setup link in your enrollment email.</span>
+            <span className="mt-3 block">New to ETI? <Link href={ROUTES.signup} className="font-semibold text-signal-400 underline">Create a learner account</Link></span>
           </p>
         </div>
       </Container>

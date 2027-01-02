@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
-  CalendarDays,
-  Hourglass,
-  IdCard,
   LogOut,
   Loader2,
   CheckCircle2,
@@ -31,6 +29,9 @@ export default function StudentDashboardPage() {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [student, setStudent] = useState<Student | null>(null);
+  const [accountName, setAccountName] = useState<string | null>(null);
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [cohort, setCohort] = useState<Cohort | null>(null);
   const [checklist, setChecklist] = useState<ChecklistItemWithProgress[]>([]);
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -54,6 +55,7 @@ export default function StudentDashboardPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     const res = await authedFetch("/api/student/me");
     if (res.status === 401) {
       // The client-side Supabase session can still look valid (e.g. no
@@ -66,12 +68,17 @@ export default function StudentDashboardPage() {
       router.replace(ROUTES.login);
       return;
     }
-    if (res.ok) {
-      const data = await res.json();
-      setStudent(data.student);
-      setCohort(data.cohort);
-      setChecklist(data.checklist);
+    if (!res.ok) {
+      setLoadError("We couldn’t load your learner dashboard. Check your connection and try again.");
+      setLoading(false);
+      return;
     }
+    const data = await res.json();
+    setStudent(data.student);
+    setAccountName(data.account?.name ?? null);
+    setAccountEmail(data.account?.email ?? null);
+    setCohort(data.cohort);
+    setChecklist(data.checklist ?? []);
     setLoading(false);
   }, [authedFetch, router]);
 
@@ -132,7 +139,58 @@ export default function StudentDashboardPage() {
     );
   }
 
-  if (!student) return null;
+  if (loadError) {
+    return (
+      <main className="section-grid-bg flex min-h-screen items-center justify-center px-4 py-16">
+        <Container className="max-w-lg">
+          <div className="glass-panel p-6 text-center sm:p-8">
+            <p className="text-sm text-white/80">{loadError}</p>
+            <button onClick={load} className="btn-primary mt-5 min-h-11">Try again</button>
+          </div>
+        </Container>
+      </main>
+    );
+  }
+
+  if (!student) {
+    return (
+      <main className="section-grid-bg min-h-screen px-4 py-10 sm:py-16">
+        <Container className="max-w-4xl">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="eyebrow">ETI learner space</p>
+              <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Welcome{accountName ? `, ${accountName.split(" ")[0]}` : ""}</h1>
+            </div>
+            <button onClick={handleSignOut} className="min-h-11 rounded-lg border border-white/15 px-4 text-sm text-white/80 hover:bg-white/[0.06]">Sign out</button>
+          </div>
+          <section className="glass-panel mt-8 overflow-hidden p-6 sm:p-10">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-sky-400">Your learning starts here</p>
+            <h2 className="mt-3 max-w-2xl text-3xl font-semibold leading-tight sm:text-4xl">Find a programme that fits what you want to build.</h2>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-mist sm:text-base">
+              Your account is ready. When you enrol in a cohort using this verified email, your programme details and learner resources will appear here. Creating an account does not enrol you or unlock cohort materials.
+            </p>
+            {accountEmail && <p className="mt-4 text-xs text-white/50">Signed in as {accountEmail}</p>}
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <Link href="/#courses" className="btn-primary min-h-12">Explore ETI courses</Link>
+              <Link href="/register" className="btn-secondary min-h-12">View cohort registration</Link>
+            </div>
+          </section>
+          <section className="mt-6 grid gap-4 sm:grid-cols-2">
+            <div className="glass-panel p-5 sm:p-6">
+              <p className="font-mono text-xs uppercase tracking-wide text-sky-400">My learning</p>
+              <h2 className="mt-2 text-lg font-semibold">Your enrolled programmes will show here</h2>
+              <p className="mt-2 text-sm leading-relaxed text-mist">After your enrolment is confirmed, this space will show your cohort, preparation tasks, schedule and learning updates.</p>
+            </div>
+            <div className="glass-panel p-5 sm:p-6">
+              <p className="font-mono text-xs uppercase tracking-wide text-sky-400">Need help?</p>
+              <h2 className="mt-2 text-lg font-semibold">Use your registration email</h2>
+              <p className="mt-2 text-sm leading-relaxed text-mist">If you already enrolled but don’t see your cohort, sign in with the email you used during registration or contact ETI support.</p>
+            </div>
+          </section>
+        </Container>
+      </main>
+    );
+  }
 
   const startsOnFormatted = cohort
     ? new Date(cohort.starts_on).toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric" })
@@ -143,14 +201,16 @@ export default function StudentDashboardPage() {
   const displayName = (student.preferred_name ?? student.full_name).split(" ")[0];
 
   const allReady = checklist.length > 0 && checklist.every((item) => item.completed_at);
+  const completedItems = checklist.filter((item) => item.completed_at).length;
+  const checklistPercent = checklist.length ? Math.round((completedItems / checklist.length) * 100) : 0;
 
   return (
-    <main className="section-grid-bg min-h-screen py-16">
-      <Container className="max-w-2xl">
+    <main className="section-grid-bg min-h-screen px-4 py-10 sm:py-16">
+      <Container className="max-w-5xl">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs uppercase tracking-wide text-mist">Welcome back</p>
-            <h1 className="mt-1 text-2xl font-semibold text-white sm:text-3xl">Hi, {displayName}</h1>
+            <p className="eyebrow">Your ETI learning space</p>
+            <h1 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">Welcome back, {displayName}</h1>
           </div>
           <button
             onClick={handleSignOut}
@@ -161,10 +221,32 @@ export default function StudentDashboardPage() {
           </button>
         </div>
 
+        <section className="mt-6 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+          <div className="glass-panel p-5 sm:p-7">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-sky-400">My programme</p>
+            <h2 className="mt-2 text-xl font-semibold sm:text-2xl">{cohort?.name ?? "Your ETI cohort"}</h2>
+            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              <div><p className="text-xs uppercase tracking-wide text-mist">Starts</p><p className="mt-1 text-sm font-semibold text-white">{startsOnFormatted ?? "Date to be confirmed"}</p>{daysUntilStart !== null && daysUntilStart >= 0 && <p className="mt-1 text-xs text-mist">{daysUntilStart === 0 ? "Starts today" : `${daysUntilStart} days to go`}</p>}</div>
+              <div><p className="text-xs uppercase tracking-wide text-mist">Duration</p><p className="mt-1 text-sm font-semibold text-white">{cohort ? `${cohort.duration_weeks} weeks` : "Details coming soon"}</p></div>
+              <div><p className="text-xs uppercase tracking-wide text-mist">Student ID</p><p className="mt-1 break-all font-mono text-sm font-semibold text-white">{student.student_code}</p></div>
+            </div>
+            {cohort?.weekly_schedule && cohort.weekly_schedule.length > 0 && <div className="mt-5 border-t border-white/10 pt-4"><p className="text-xs uppercase tracking-wide text-mist">Class schedule</p><div className="mt-2 space-y-1">{formatWeeklySchedule(cohort.weekly_schedule).map((line) => <p key={line} className="text-sm font-medium text-white">{line}</p>)}</div></div>}
+          </div>
+          <div className="glass-panel flex flex-col justify-between p-5 sm:p-7">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.18em] text-sky-400">Getting ready</p>
+              <p className="mt-3 text-3xl font-semibold">{checklistPercent}%</p>
+              <p className="mt-1 text-sm text-mist">{completedItems} of {checklist.length} preparation steps complete</p>
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Preparation checklist progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={checklistPercent}><div className="h-full rounded-full bg-signal-400 transition-all" style={{ width: `${checklistPercent}%` }} /></div>
+            </div>
+            <a href="#preparation" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-signal-400">{checklistPercent === 100 ? "Review preparation" : "Continue preparation"}<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+          </div>
+        </section>
+
         <a href="https://certificates.eloratechinstitute.com/my-certificates" target="_blank" rel="noreferrer"
-          className="glass-panel mt-6 flex min-h-24 items-center gap-4 p-5 transition hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-400">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-signal-400/15 text-signal-400"><Award className="h-6 w-6" aria-hidden="true" /></span>
-          <span className="min-w-0 flex-1"><span className="block font-semibold text-white">My certificates</span><span className="mt-1 block text-sm text-white/70">View, verify and download certificates issued to your email.</span></span>
+          className="glass-panel mt-4 flex min-h-20 items-center gap-4 p-4 transition hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-400 sm:p-5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-500/15 text-gold-400"><Award className="h-5 w-5" aria-hidden="true" /></span>
+          <span className="min-w-0 flex-1"><span className="block font-semibold text-white">My certificates</span><span className="mt-1 block text-sm text-white/70">Preview, verify and download certificates issued to your email.</span></span>
           <ExternalLink className="h-4 w-4 shrink-0 text-white/60" aria-hidden="true" />
         </a>
 
@@ -181,48 +263,8 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        <div className="glass-panel mt-6 p-6 text-left sm:p-8">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div>
-            <IdCard className="h-5 w-5 text-sky-400" aria-hidden="true" />
-            <p className="mt-2 text-xs uppercase tracking-wide text-mist">Student ID</p>
-            <p className="mt-1 font-mono text-sm font-semibold text-white">{student.student_code}</p>
-          </div>
-          {cohort && (
-            <>
-              <div>
-                <CalendarDays className="h-5 w-5 text-sky-400" aria-hidden="true" />
-                <p className="mt-2 text-xs uppercase tracking-wide text-mist">Starts</p>
-                <p className="mt-1 text-sm font-semibold text-white">{startsOnFormatted}</p>
-                {daysUntilStart !== null && daysUntilStart >= 0 && (
-                  <p className="mt-0.5 text-xs text-mist">{daysUntilStart === 0 ? "Today!" : `${daysUntilStart} days to go`}</p>
-                )}
-              </div>
-              <div>
-                <Hourglass className="h-5 w-5 text-sky-400" aria-hidden="true" />
-                <p className="mt-2 text-xs uppercase tracking-wide text-mist">Duration</p>
-                <p className="mt-1 text-sm font-semibold text-white">{cohort.duration_weeks} weeks</p>
-              </div>
-            </>
-          )}
-          </div>
-
-          {cohort?.weekly_schedule && cohort.weekly_schedule.length > 0 && (
-            <div className="mt-5 border-t border-white/10 pt-4">
-              <p className="text-xs uppercase tracking-wide text-mist">Class Schedule</p>
-              <div className="mt-1.5 space-y-0.5">
-                {formatWeeklySchedule(cohort.weekly_schedule).map((line) => (
-                  <p key={line} className="text-sm font-semibold text-white">
-                    {line}
-                  </p>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
         {allReady ? (
-          <div className="glass-panel mt-6 p-6 text-center sm:p-8">
+          <div id="preparation" className="glass-panel mt-6 scroll-mt-6 p-6 text-center sm:p-8">
             <PartyPopper className="mx-auto h-9 w-9 text-amber-400" aria-hidden="true" />
             <h2 className="mt-3 text-xl font-semibold text-white">You&apos;re Ready for ETI Cohort!</h2>
             <p className="mt-1 text-sm text-white/70">Your preparation is complete.</p>
@@ -241,8 +283,8 @@ export default function StudentDashboardPage() {
             )}
           </div>
         ) : (
-          <div className="glass-panel mt-6 p-6 sm:p-8">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-sky-400">Cohort prep checklist</h2>
+          <div id="preparation" className="glass-panel mt-6 scroll-mt-6 p-6 sm:p-8">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-sky-400">Your preparation plan</h2>
             <div className="mt-4 space-y-5">
               {checklist.map((item) => (
                 <ChecklistSection key={item.id} item={item} busyKey={busyKey} onToggle={toggleItem} onAction={handleAction} />
