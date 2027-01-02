@@ -1,8 +1,30 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
+import { createClient } from "@/lib/supabase/client";
+import { ROUTES } from "@/lib/routes";
 
 export function FinalCTA() {
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+    let mounted = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (mounted) setSignedIn(Boolean(data.session));
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (mounted) setSignedIn(Boolean(session));
+    });
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
   return (
     <section className="py-24 sm:py-32">
       <Container>
@@ -14,8 +36,8 @@ export function FinalCTA() {
           <p className="mx-auto mt-4 max-w-xl text-base text-mist">
             Explore available cohorts and choose the programme that fits your goals.
           </p>
-          <Link href="/register" className="btn-primary mt-8">
-            Explore Cohorts
+          <Link href={signedIn ? ROUTES.dashboard : "/register"} className="btn-primary mt-8">
+            {signedIn ? "My learning" : "Explore cohorts"}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

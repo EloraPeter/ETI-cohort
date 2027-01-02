@@ -29,8 +29,6 @@ export default function StudentDashboardPage() {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [student, setStudent] = useState<Student | null>(null);
-  const [accountName, setAccountName] = useState<string | null>(null);
-  const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [cohort, setCohort] = useState<Cohort | null>(null);
   const [checklist, setChecklist] = useState<ChecklistItemWithProgress[]>([]);
@@ -75,8 +73,6 @@ export default function StudentDashboardPage() {
     }
     const data = await res.json();
     setStudent(data.student);
-    setAccountName(data.account?.name ?? null);
-    setAccountEmail(data.account?.email ?? null);
     setCohort(data.cohort);
     setChecklist(data.checklist ?? []);
     setLoading(false);
@@ -159,34 +155,19 @@ export default function StudentDashboardPage() {
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="eyebrow">ETI learner space</p>
-              <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Welcome{accountName ? `, ${accountName.split(" ")[0]}` : ""}</h1>
+              <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">My learning</h1>
             </div>
             <button onClick={handleSignOut} className="min-h-11 rounded-lg border border-white/15 px-4 text-sm text-white/80 hover:bg-white/[0.06]">Sign out</button>
           </div>
           <section className="glass-panel mt-8 overflow-hidden p-6 sm:p-10">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-sky-400">Your learning starts here</p>
-            <h2 className="mt-3 max-w-2xl text-3xl font-semibold leading-tight sm:text-4xl">Find a programme that fits what you want to build.</h2>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-mist sm:text-base">
-              Your account is ready. When you enrol in a cohort using this verified email, your programme details and learner resources will appear here. Creating an account does not enrol you or unlock cohort materials.
-            </p>
-            {accountEmail && <p className="mt-4 text-xs text-white/50">Signed in as {accountEmail}</p>}
+            <h2 className="text-2xl font-semibold leading-tight sm:text-3xl">No active cohort yet</h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-mist sm:text-base">Your enrolled programmes and learning materials will appear here.</p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link href="/#courses" className="btn-primary min-h-12">Explore ETI courses</Link>
-              <Link href="/register" className="btn-secondary min-h-12">View cohort registration</Link>
+              <Link href="/register" className="btn-primary min-h-12">Browse open cohorts</Link>
+              <Link href="/#courses" className="btn-secondary min-h-12">Explore courses</Link>
             </div>
           </section>
-          <section className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="glass-panel p-5 sm:p-6">
-              <p className="font-mono text-xs uppercase tracking-wide text-sky-400">My learning</p>
-              <h2 className="mt-2 text-lg font-semibold">Your enrolled programmes will show here</h2>
-              <p className="mt-2 text-sm leading-relaxed text-mist">After your enrolment is confirmed, this space will show your cohort, preparation tasks, schedule and learning updates.</p>
-            </div>
-            <div className="glass-panel p-5 sm:p-6">
-              <p className="font-mono text-xs uppercase tracking-wide text-sky-400">Need help?</p>
-              <h2 className="mt-2 text-lg font-semibold">Use your registration email</h2>
-              <p className="mt-2 text-sm leading-relaxed text-mist">If you already enrolled but don’t see your cohort, sign in with the email you used during registration or contact ETI support.</p>
-            </div>
-          </section>
+          <p className="mt-5 text-sm text-mist">Already enrolled? <a className="font-medium text-white underline underline-offset-4" href="mailto:eloratechinstitute@gmail.com">Contact ETI support</a>.</p>
         </Container>
       </main>
     );

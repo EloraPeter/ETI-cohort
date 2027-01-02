@@ -1,8 +1,12 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { GraduationCap, Menu } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { ROUTES } from "@/lib/routes";
+import { createClient } from "@/lib/supabase/client";
 
 const navLinks = [
   { href: "#curriculum", label: "Curriculum" },
@@ -12,6 +16,25 @@ const navLinks = [
 ];
 
 export function Header() {
+  const [authState, setAuthState] = useState<"checking" | "signed-in" | "signed-out">("checking");
+
+  useEffect(() => {
+    const supabase = createClient();
+    let mounted = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (mounted) setAuthState(data.session ? "signed-in" : "signed-out");
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (mounted) setAuthState(session ? "signed-in" : "signed-out");
+    });
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const signedIn = authState === "signed-in";
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-ink-900/70 backdrop-blur-xl">
       <Container className="flex h-16 items-center justify-between">
@@ -55,28 +78,33 @@ export function Header() {
           <nav aria-label="Mobile primary" className="absolute right-0 z-30 mt-2 w-56 rounded-xl border border-white/10 bg-ink-800 p-2 shadow-lg">
             <Link href="/" className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">Cohort home</Link>
             {navLinks.map((link) => <a key={link.href} href={link.href} className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">{link.label}</a>)}
-            <Link href={ROUTES.login} className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">Student portal</Link>
-            <Link href={ROUTES.signup} className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">Create learner account</Link>
+            {signedIn ? (
+              <Link href={ROUTES.dashboard} className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">My learning</Link>
+            ) : (
+              <>
+                <Link href={ROUTES.login} className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">Student sign in</Link>
+                {authState === "signed-out" && <Link href={ROUTES.signup} className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-white/10">Create learner account</Link>}
+              </>
+            )}
           </nav>
         </details>
 
         {/* Visible at every breakpoint (not just md:flex like the anchor nav
             above) — existing students need this on mobile too. */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link href={ROUTES.signup} className="hidden rounded-lg px-2 py-2 text-xs font-medium text-white/75 transition-colors hover:text-white lg:inline-flex lg:text-sm">
-            Create account
-          </Link>
-          <Link
-            href={ROUTES.login}
-            className="flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.06] hover:text-white sm:px-4 sm:text-sm"
-          >
-            <GraduationCap className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Student Portal</span>
-            <span className="sm:hidden">Portal</span>
-          </Link>
-          <Link href="/register" className="btn-primary min-h-11 !px-3 !py-2.5 !text-xs sm:!px-5 sm:!text-sm">
-            <span className="sm:hidden">Apply</span><span className="hidden sm:inline">Register Now</span>
-          </Link>
+          {signedIn ? (
+            <Link href={ROUTES.dashboard} className="btn-primary min-h-11 !px-3 !py-2.5 !text-xs sm:!px-5 sm:!text-sm">My learning</Link>
+          ) : (
+            <>
+              {authState === "signed-out" && <Link href={ROUTES.signup} className="hidden rounded-lg px-2 py-2 text-xs font-medium text-white/75 transition-colors hover:text-white lg:inline-flex lg:text-sm">Create account</Link>}
+              <Link href={ROUTES.login} className="flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.06] hover:text-white sm:px-4 sm:text-sm">
+                <GraduationCap className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Student Portal</span>
+                <span className="sm:hidden">Portal</span>
+              </Link>
+              {authState === "signed-out" && <Link href="/register" className="btn-primary min-h-11 !px-3 !py-2.5 !text-xs sm:!px-5 sm:!text-sm"><span className="sm:hidden">Apply</span><span className="hidden sm:inline">Register Now</span></Link>}
+            </>
+          )}
         </div>
       </Container>
     </header>
