@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CheckCircle2, GraduationCap, Loader2 } from "lucide-react";
 import { Container } from "@/components/ui/Container";
@@ -11,12 +12,14 @@ import { ROUTES } from "@/lib/routes";
 export const dynamic = "force-dynamic";
 
 export default function StudentSignupPage() {
+  const router = useRouter();
   const supabase = createClient();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [emailSent, setEmailSent] = useState(false);
+  const [codeSent, setCodeSent] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,7 +30,6 @@ export default function StudentSignupPage() {
       options: {
         shouldCreateUser: true,
         data: { full_name: fullName.trim() },
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(ROUTES.dashboard)}`,
       },
     });
     setLoading(false);
@@ -36,7 +38,24 @@ export default function StudentSignupPage() {
       setError("We couldn’t create the account. Try signing in or resetting your password if you may already have an ETI account.");
       return;
     }
-    setEmailSent(true);
+    setCodeSent(true);
+  }
+
+  async function verifyCode(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+    const { error: verifyError } = await supabase.auth.verifyOtp({
+      email: email.trim().toLowerCase(),
+      token: code.trim(),
+      type: "email",
+    });
+    setLoading(false);
+    if (verifyError) {
+      setError("That code is invalid or expired. Request a new code and try again.");
+      return;
+    }
+    router.replace(ROUTES.dashboard);
   }
 
   return (
@@ -45,16 +64,16 @@ export default function StudentSignupPage() {
         <div className="glass-panel p-6 sm:p-8">
           <Link href="/" className="text-sm text-mist hover:text-white">← ETI home</Link>
           <div className="mx-auto mt-6 flex h-12 w-12 items-center justify-center rounded-xl bg-signal-500/15 text-signal-400">
-            {emailSent ? <CheckCircle2 className="h-6 w-6" aria-hidden="true" /> : <GraduationCap className="h-6 w-6" aria-hidden="true" />}
+            {codeSent ? <CheckCircle2 className="h-6 w-6" aria-hidden="true" /> : <GraduationCap className="h-6 w-6" aria-hidden="true" />}
           </div>
-          <h1 className="mt-4 text-center text-2xl font-semibold">{emailSent ? "Check your inbox" : "Create your learner account"}</h1>
+          <h1 className="mt-4 text-center text-2xl font-semibold">{codeSent ? "Enter your email code" : "Create your learner account"}</h1>
           <p className="mt-2 text-center text-sm leading-relaxed text-mist">
-            {emailSent
-              ? `If an ETI account can use this address, a secure sign-in link is on its way to ${email.trim().toLowerCase()}. Open it to verify your email and continue.`
+            {codeSent
+              ? `Enter the one-time code sent to ${email.trim().toLowerCase()}. It verifies your email and signs you in.`
               : "Explore ETI programmes and keep your learning in one place. Use your email to create or access an account; enrolment is handled separately."}
           </p>
 
-          {!emailSent && (
+          {!codeSent && (
             <form onSubmit={handleSubmit} className="mt-7 space-y-4">
               {error && <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{error}</p>}
               <Field label="Full name" htmlFor="fullName">
@@ -66,6 +85,19 @@ export default function StudentSignupPage() {
               <button type="submit" disabled={loading} className="btn-primary min-h-12 w-full disabled:opacity-60">
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : "Continue with email"}
               </button>
+            </form>
+          )}
+
+          {codeSent && (
+            <form onSubmit={verifyCode} className="mt-7 space-y-4">
+              {error && <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{error}</p>}
+              <Field label="One-time code" htmlFor="code">
+                <input id="code" type="text" inputMode="numeric" autoComplete="one-time-code" required maxLength={12} className={`${inputClass} text-center text-lg tracking-[0.25em]`} value={code} onChange={(event) => setCode(event.target.value)} />
+              </Field>
+              <button type="submit" disabled={loading} className="btn-primary min-h-12 w-full disabled:opacity-60">
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : "Verify email and continue"}
+              </button>
+              <button type="button" onClick={() => { setCodeSent(false); setCode(""); setError(null); }} className="min-h-11 w-full text-sm font-medium text-signal-400 underline">Use another email or request a new code</button>
             </form>
           )}
 

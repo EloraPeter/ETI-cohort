@@ -21,6 +21,7 @@ export default function StudentLoginPage() {
   const [loading, setLoading] = useState(false);
   const [linkLoading, setLinkLoading] = useState(false);
   const [linkSent, setLinkSent] = useState(false);
+  const [code, setCode] = useState("");
 
   // Already signed in? Skip the form entirely.
   useEffect(() => {
@@ -61,10 +62,7 @@ export default function StudentLoginPage() {
     setLinkLoading(true);
     const { error: linkError } = await supabase.auth.signInWithOtp({
       email: email.trim().toLowerCase(),
-      options: {
-        shouldCreateUser: false,
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(ROUTES.dashboard)}`,
-      },
+      options: { shouldCreateUser: false },
     });
     setLinkLoading(false);
     if (linkError) {
@@ -72,6 +70,23 @@ export default function StudentLoginPage() {
       return;
     }
     setLinkSent(true);
+  }
+
+  async function handleVerifyCode(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setLinkLoading(true);
+    const { error: verifyError } = await supabase.auth.verifyOtp({
+      email: email.trim().toLowerCase(),
+      token: code.trim(),
+      type: "email",
+    });
+    setLinkLoading(false);
+    if (verifyError) {
+      setError("That code is invalid or expired. Request a new code and try again.");
+      return;
+    }
+    router.replace(ROUTES.dashboard);
   }
 
   if (checkingSession) {
@@ -126,10 +141,19 @@ export default function StudentLoginPage() {
             <button type="submit" disabled={loading} className="btn-primary w-full disabled:opacity-60">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : "Sign in"}
             </button>
-            {linkSent && <p role="status" className="text-center text-xs text-white/70">If an account exists for that email, a secure sign-in link is on its way. Check your inbox and spam folder.</p>}
-            <button type="button" onClick={handleEmailSignIn} disabled={linkLoading} className="btn-secondary min-h-11 w-full !py-2.5 disabled:opacity-60">
-              {linkLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : "Email me a sign-in link"}
-            </button>
+            {!linkSent && <button type="button" onClick={handleEmailSignIn} disabled={linkLoading} className="btn-secondary min-h-11 w-full !py-2.5 disabled:opacity-60">
+              {linkLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : "Email me a one-time code"}
+            </button>}
+            {linkSent && <form onSubmit={handleVerifyCode} className="space-y-3">
+              <p role="status" className="text-center text-xs text-white/70">If an account exists for that email, a code is on its way. Check your inbox and spam folder.</p>
+              <Field label="One-time code" htmlFor="emailCode">
+                <input id="emailCode" type="text" inputMode="numeric" autoComplete="one-time-code" required maxLength={12} className={`${inputClass} text-center text-lg tracking-[0.25em]`} value={code} onChange={(event) => setCode(event.target.value)} />
+              </Field>
+              <button type="submit" disabled={linkLoading} className="btn-primary min-h-11 w-full disabled:opacity-60">
+                {linkLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : "Verify code and sign in"}
+              </button>
+              <button type="button" onClick={() => { setLinkSent(false); setCode(""); }} className="min-h-10 w-full text-sm text-signal-400 underline">Use another email or request a new code</button>
+            </form>}
           </form>
 
           <p className="mt-6 text-center text-xs text-mist">
