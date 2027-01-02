@@ -19,6 +19,8 @@ export default function StudentLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [linkLoading, setLinkLoading] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
 
   // Already signed in? Skip the form entirely.
   useEffect(() => {
@@ -47,6 +49,29 @@ export default function StudentLoginPage() {
       return;
     }
     router.push(ROUTES.dashboard);
+  }
+
+  async function handleEmailSignIn() {
+    setError(null);
+    setLinkSent(false);
+    if (!email.trim()) {
+      setError("Enter your email address first.");
+      return;
+    }
+    setLinkLoading(true);
+    const { error: linkError } = await supabase.auth.signInWithOtp({
+      email: email.trim().toLowerCase(),
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(ROUTES.dashboard)}`,
+      },
+    });
+    setLinkLoading(false);
+    if (linkError) {
+      setError("We couldn’t send a sign-in link. Check the email address and try again.");
+      return;
+    }
+    setLinkSent(true);
   }
 
   if (checkingSession) {
@@ -100,6 +125,10 @@ export default function StudentLoginPage() {
             </div>
             <button type="submit" disabled={loading} className="btn-primary w-full disabled:opacity-60">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : "Sign in"}
+            </button>
+            {linkSent && <p role="status" className="text-center text-xs text-white/70">If an account exists for that email, a secure sign-in link is on its way. Check your inbox and spam folder.</p>}
+            <button type="button" onClick={handleEmailSignIn} disabled={linkLoading} className="btn-secondary min-h-11 w-full !py-2.5 disabled:opacity-60">
+              {linkLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : "Email me a sign-in link"}
             </button>
           </form>
 

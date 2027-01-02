@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { CheckCircle2, GraduationCap, Loader2 } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Field, inputClass } from "@/components/ui/Field";
@@ -12,12 +11,9 @@ import { ROUTES } from "@/lib/routes";
 export const dynamic = "force-dynamic";
 
 export default function StudentSignupPage() {
-  const router = useRouter();
   const supabase = createClient();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
@@ -25,20 +21,11 @@ export default function StudentSignupPage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    if (password.length < 8) {
-      setError("Choose a password with at least 8 characters.");
-      return;
-    }
-    if (password !== confirmPassword) {
-      setError("The passwords don’t match.");
-      return;
-    }
-
     setLoading(true);
-    const { data, error: signUpError } = await supabase.auth.signUp({
+    const { error: signUpError } = await supabase.auth.signInWithOtp({
       email: email.trim().toLowerCase(),
-      password,
       options: {
+        shouldCreateUser: true,
         data: { full_name: fullName.trim() },
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(ROUTES.dashboard)}`,
       },
@@ -47,10 +34,6 @@ export default function StudentSignupPage() {
 
     if (signUpError) {
       setError("We couldn’t create the account. Try signing in or resetting your password if you may already have an ETI account.");
-      return;
-    }
-    if (data.session) {
-      router.replace(ROUTES.dashboard);
       return;
     }
     setEmailSent(true);
@@ -67,8 +50,8 @@ export default function StudentSignupPage() {
           <h1 className="mt-4 text-center text-2xl font-semibold">{emailSent ? "Check your inbox" : "Create your learner account"}</h1>
           <p className="mt-2 text-center text-sm leading-relaxed text-mist">
             {emailSent
-              ? `We sent an account confirmation link to ${email.trim().toLowerCase()}. Confirm your email to open your ETI learner account.`
-              : "Explore ETI programmes and keep your learning in one place. Enrolment is handled separately; creating an account does not enrol you in a cohort."}
+              ? `If an ETI account can use this address, a secure sign-in link is on its way to ${email.trim().toLowerCase()}. Open it to verify your email and continue.`
+              : "Explore ETI programmes and keep your learning in one place. Use your email to create or access an account; enrolment is handled separately."}
           </p>
 
           {!emailSent && (
@@ -80,14 +63,8 @@ export default function StudentSignupPage() {
               <Field label="Email" htmlFor="email">
                 <input id="email" type="email" required autoComplete="email" className={inputClass} value={email} onChange={(event) => setEmail(event.target.value)} />
               </Field>
-              <Field label="Password" htmlFor="password">
-                <input id="password" type="password" required minLength={8} autoComplete="new-password" className={inputClass} value={password} onChange={(event) => setPassword(event.target.value)} />
-              </Field>
-              <Field label="Confirm password" htmlFor="confirmPassword">
-                <input id="confirmPassword" type="password" required minLength={8} autoComplete="new-password" className={inputClass} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
-              </Field>
               <button type="submit" disabled={loading} className="btn-primary min-h-12 w-full disabled:opacity-60">
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : "Create account"}
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : "Continue with email"}
               </button>
             </form>
           )}
