@@ -16,6 +16,8 @@ export default function StudentSignupPage() {
   const supabase = createClient();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -24,6 +26,14 @@ export default function StudentSignupPage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    if (password.length < 8) {
+      setError("Choose a password with at least 8 characters.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Those passwords don’t match.");
+      return;
+    }
     setLoading(true);
     const { error: signUpError } = await supabase.auth.signInWithOtp({
       email: email.trim().toLowerCase(),
@@ -56,6 +66,11 @@ export default function StudentSignupPage() {
       setError("That code is invalid or expired. Request a new code and try again.");
       return;
     }
+    const { error: passwordError } = await supabase.auth.updateUser({ password });
+    if (passwordError) {
+      setError("Your email is verified, but we couldn’t save the password. Use Forgot password? to set it securely.");
+      return;
+    }
     router.replace(ROUTES.dashboard);
   }
 
@@ -82,6 +97,12 @@ export default function StudentSignupPage() {
               </Field>
               <Field label="Email" htmlFor="email">
                 <input id="email" type="email" required autoComplete="email" className={inputClass} value={email} onChange={(event) => setEmail(event.target.value)} />
+              </Field>
+              <Field label="Password" htmlFor="password">
+                <input id="password" type="password" required minLength={8} autoComplete="new-password" className={inputClass} value={password} onChange={(event) => setPassword(event.target.value)} />
+              </Field>
+              <Field label="Confirm password" htmlFor="confirmPassword">
+                <input id="confirmPassword" type="password" required minLength={8} autoComplete="new-password" className={inputClass} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
               </Field>
               <button type="submit" disabled={loading} className="btn-primary min-h-12 w-full disabled:opacity-60">
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : "Continue with email"}
